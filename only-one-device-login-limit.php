@@ -3,7 +3,7 @@
 Plugin Name: Only one device login limit
 Plugin URI: https://www.addonspress.com/
 Description: Limit login to one device at a time for a user
-Version: 1.1
+Version: 1.2
 Author: addonspress
 Author URI: https://www.addonspress.com/
 License: GPL
@@ -34,7 +34,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ){
          * @since 1.0
          *
          */
-        private  $coder_limit_login_version = '1.0';
+        private  $coder_limit_login_version = '1.2';
 
         /**
          * Variable to hold this plugin minimum wp version

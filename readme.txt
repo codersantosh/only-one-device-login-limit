@@ -1,10 +1,10 @@
 === Only one device login limit ===
-Contributors: codersantosh, yamchhetri
-Donate link: http://codersantosh.com/
+Contributors: addonspress, acmeit, codersantosh, yamchhetri
+Donate link: https://www.addonspress.com/
 Tags: limit login, one device, login, signin, logout, signout, interval, duration, automatic, auto logout, idle time
-Requires at least: 3.0
-Tested up to: 4.2.2
-Stable tag: 1.1
+Requires at least: 4.9
+Tested up to: 5.4.1
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ Admin can view user status from  WP Admin > Users > All users.  From "User Statu
 Admin can setup only one device login limit plugin from WP Admin > Settings > Coder limit login
 
 Note : This plugin is compatible with most of the membership plugins.
-If you find any issues, please use [support forum](https://wordpress.org/support/plugin/only-one-device-login-limit) or visit [codersantosh.com](http://codersantosh.com/only-one-device-login-limit/) to report.
+If you find any issues, please use [support forum](https://wordpress.org/support/plugin/only-one-device-login-limit) or visit [Only one device login limit](https://www.addonspress.com/wordpress-plugins/only-one-device-login-limit/) to report.
 
 == Installation ==
 
@@ -49,7 +49,7 @@ If you find any issues, please use [support forum](https://wordpress.org/support
 Go to the plugin's folder to the `/wp-content/plugins/` directory and rename "only-one-device-login-limit" folder.
 After that if you want to activate plugin again, don't forget to rename again to "only-one-device-login-limit"
 
-Need any help, please use [support forum](https://wordpress.org/support/plugin/only-one-device-login-limit) or visit [codersantosh.com](http://codersantosh.com/only-one-device-login-limit/)
+Need any help, please use [support forum](https://wordpress.org/support/plugin/only-one-device-login-limit) or visit [Only one device login limit](https://www.addonspress.com/wordpress-plugins/only-one-device-login-limit/)
 
 == Screenshots ==
 
@@ -58,6 +58,11 @@ Need any help, please use [support forum](https://wordpress.org/support/plugin/o
 2. User status
 
 == Changelog ==
+
+= 1.2 – 2020-05-03 =
+
+* Updated : Latest version test
+* Added : Contributor
 
 = 1.1 =
 
