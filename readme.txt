@@ -3,7 +3,7 @@ Contributors: addonspress, acmeit, codersantosh, yamchhetri
 Donate link: https://www.addonspress.com/
 Tags: limit login, one device, login, signin, logout, signout, interval, duration, automatic, auto logout, idle time
 Requires at least: 4.9
-Tested up to: 5.4.1
+Tested up to: 5.7.1
 Stable tag: 1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,10 @@ Need any help, please use [support forum](https://wordpress.org/support/plugin/o
 2. User status
 
 == Changelog ==
+
+= 1.2.1 – 2021-04-21 =
+
+* Updated : Latest version test
 
 = 1.2 – 2020-05-03 =
 
