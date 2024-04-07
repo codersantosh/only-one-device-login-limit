@@ -1,10 +1,10 @@
 === Only one device login limit ===
 Contributors: addonspress, acmeit, codersantosh, yamchhetri
 Donate link: https://www.addonspress.com/
-Tags: limit login, one device, login, signin, logout, signout, interval, duration, automatic, auto logout, idle time
-Requires at least: 4.9
-Tested up to: 5.9
-Stable tag: 1.2.3
+Tags: limit login, one device, auto logout, idle time
+Requires at least: 5.0
+Tested up to: 6.5
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,10 @@ Need any help, please use [support forum](https://wordpress.org/support/plugin/o
 2. User status
 
 == Changelog ==
+
+= 1.2.4 – 2024-04-07 =
+
+* Updated: Latest version test
 
 = 1.2.3 – 2022-02-04 =
 
