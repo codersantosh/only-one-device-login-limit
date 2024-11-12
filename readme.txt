@@ -3,8 +3,8 @@ Contributors: addonspress, acmeit, codersantosh, yamchhetri
 Donate link: https://www.addonspress.com/
 Tags: limit login, one device, auto logout, idle time
 Requires at least: 5.0
-Tested up to: 6.5
-Stable tag: 1.2.4
+Tested up to: 6.7
+Stable tag: 1.2.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,10 +22,10 @@ Admin can set up 'Auto Logout Duration' for users.
 It tracks the user's activity like user status ( Active/Inactive ) and Last active time.
 Admin can view user status from  WP Admin > Users > All users.  From the "User Status" column, the user current status can be viewed.
 
-Admin can set up only one device login limit plugin from WP Admin > Settings > Coder limit login
+Admin can set up only one device login limit plugin from WP Admin > Settings > Limit login
 
 Note: This plugin is compatible with most of the membership plugins.
-If you find any issues, please use [support forum](https://wordpress.org/support/plugin/only-one-device-login-limit) or visit [Only one device login limit](https://www.addonspress.com/wordpress-plugins/only-one-device-login-limit/) to report.
+If you find any issues, please use [support forum](https://wordpress.org/support/plugin/only-one-device-login-limit) to report.
 
 == Installation ==
 
@@ -39,7 +39,7 @@ If you find any issues, please use [support forum](https://wordpress.org/support
 
 1. Upload the plugin's folder to the `/wp-content/plugins/` directory
 2. Activate the plugin through the 'Plugins' menu in WordPress
-3. From WP-Admin go to Settings > Coder limit login and configure as you want.
+3. From WP-Admin go to Settings > Limit login and configure as you want.
 
 
 == Frequently Asked Questions ==
@@ -54,10 +54,14 @@ Need any help, please use [support forum](https://wordpress.org/support/plugin/o
 == Screenshots ==
 
 1. Already login message
-2. Settings > Coder limit login
+2. Settings > Limit login
 2. User status
 
 == Changelog ==
+
+= 1.2.4 – 2025-11-12 =
+
+* Updated: Latest version test
 
 = 1.2.4 – 2024-04-07 =
 
