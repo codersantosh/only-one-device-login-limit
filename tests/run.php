@@ -656,6 +656,20 @@ run_case(
 	}
 );
 
+// --- Profile UI element IDs must not collide with core profile ids ---
+run_case(
+	'profile-ui-ids',
+	function () use ( $root ) {
+		$main = file_get_contents( $root . '/only-one-device-login-limit.php' );
+		$js   = file_get_contents( $root . '/assets/js/coder-limit-login.js' );
+		check( strpos( $main, 'id="coder-destroy-sessions"' ) !== false, 'profile: button uses unique coder-destroy-sessions id' );
+		check( strpos( $main, 'id="destroy-sessions"' ) === false, 'profile: no legacy destroy-sessions id (collides with core Log Out Everywhere button)' );
+		check( strpos( $main, 'id="coder-user-id"' ) !== false, 'profile: hidden input uses unique coder-user-id id' );
+		check( strpos( $js, "$('#coder-destroy-sessions')" ) !== false, 'js: binds coder-destroy-sessions' );
+		check( strpos( $js, "$('#coder-user-id')" ) !== false, 'js: reads coder-user-id' );
+	}
+);
+
 echo "\n$checks checks, " . count( $failures ) . " failures\n";
 if ( $failures ) {
 	echo "FAILED:\n - " . implode( "\n - ", $failures ) . "\n";

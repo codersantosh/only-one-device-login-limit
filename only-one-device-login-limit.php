@@ -526,8 +526,8 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 						if ( current_user_can( 'edit_user', $coder_login_user_data->ID ) ) {
 							?>
 							<br>
-							<input type="hidden" id="user_id" value="<?php echo esc_attr( $coder_login_user_data->ID ); ?>">
-							<button type="button" id="destroy-sessions" class="button"><?php esc_html_e( 'Destroy Sessions', 'coder_limit_login' ); ?></button>
+							<input type="hidden" id="coder-user-id" value="<?php echo esc_attr( $coder_login_user_data->ID ); ?>">
+							<button type="button" id="coder-destroy-sessions" class="button"><?php esc_html_e( 'Destroy Sessions', 'coder_limit_login' ); ?></button>
 							<?php
 						}
 						?>
