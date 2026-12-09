@@ -3,10 +3,11 @@ Contributors: addonspress, acmeit, codersantosh, yamchhetri
 Donate link: https://www.addonspress.com/
 Tags: limit login, one device, auto logout, idle time
 Requires at least: 5.0
-Tested up to: 6.7
-Stable tag: 1.2.5
+Tested up to: 7.2
+Requires PHP: 7.2
+Stable tag: 1.2.6
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Limit login to one device at a time for a user. Configured options from the admin
 
@@ -44,6 +45,10 @@ If you find any issues, please use [support forum](https://wordpress.org/support
 
 == Frequently Asked Questions ==
 
+= Why does the Users list still show a user as active after their cookie expired? =
+
+Known limitation: the User Status column reflects the plugin's activity flag, which is updated on login, logout, and page requests. If a user's cookie simply expires without them visiting again, the column continues to show them as currently logged in until their next request or login.
+
 = What if somehow I log out from this plugin? =
 
 Go to the plugin's folder to the `/wp-content/plugins/` directory and rename "only-one-device-login-limit" folder.
@@ -59,7 +64,18 @@ Need any help, please use [support forum](https://wordpress.org/support/plugin/o
 
 == Changelog ==
 
-= 1.2.4 – 2025-11-12 =
+= 1.2.6 – 2026-12-09 =
+
+* Security: The destroy-sessions AJAX action now requires a nonce and the `edit_user` capability for the target user, and validates the user ID. Previously any authenticated user could destroy any user's sessions. The matching profile button has been restored.
+* Fixed: Settings are now sanitized on save (duration clamped to a minimum of 1 minute, messages limited to safe HTML, admin toggle normalized); legacy stored values are clamped/sanitized on read and output, so a stored `0`/garbage duration or an old message payload can no longer cause instant logouts or unsafe output.
+* Fixed: Rejecting a second-device login no longer stamps the account-wide logout flag, so the first device stays logged in. Sessions are also no longer destroyed in tokenless contexts (for example app-password authentication).
+* Fixed: PHP 8 fatal error for logged-in users without activity metadata (existing sessions at activation/upgrade).
+* Fixed: Activation no longer overwrites existing settings with defaults. (Deactivation still removes the settings option, as before; use uninstall to remove settings and per-user activity metadata.)
+* Fixed: Corrected the filter names for the already-login and force-logout messages (`coder_already_login_message`, `coder_force_logout_message`).
+* Added: `uninstall.php` removes the plugin settings and per-user activity metadata on uninstall.
+* Updated: Tested up to WordPress 7.2. Added standard plugin headers (Requires PHP 7.2, Text Domain) and direct-access guards.
+
+= 1.2.5 – 2024-11-12 =
 
 * Updated: Latest version test
 
