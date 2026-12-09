@@ -1,4 +1,9 @@
 <?php
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 	/**
 	 * Class for Limit login Admin Menu and Setting
@@ -127,12 +132,17 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		 * @return void
 		 */
 		public function coder_register_setting() {
+			$coder_defaults = class_exists( 'Coder_Limit_Login' ) ? Coder_Limit_Login::coder_default_options() : array();
 			register_setting(
 				'coder-limit-login-optiongroup',
 				'coder-limit-login-options',
-				array( $this, 'coder_sanitize_callback' )
+				array(
+					'type'              => 'array',
+					'sanitize_callback' => array( $this, 'coder_sanitize_callback' ),
+					'default'           => $coder_defaults,
+				)
 			);
-			/*register_setting( $option_group, $option_name, $sanitize_callback )*/
+			/*register_setting( $option_group, $option_name, $args )*/
 
 			add_settings_section(
 				'coder-limit-login-general',
@@ -186,9 +196,29 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		 * @return Array
 		 */
 		public function coder_sanitize_callback( $coder_input ) {
-			// $coder_valid_input = array();
-			// $coder_valid_input['coder_logout_duration'] = intval($coder_input['coder_logout_duration']);
-			return $coder_input;
+			$coder_defaults = class_exists( 'Coder_Limit_Login' ) ? Coder_Limit_Login::coder_default_options() : array(
+				'coder_logout_duration'       => 30,
+				'coder_enable_admin'          => false,
+				'coder_already_login_message' => '',
+				'coder_force_logout_message'  => '',
+			);
+			if ( ! is_array( $coder_input ) ) {
+				return $coder_defaults;
+			}
+
+			$sanitized = array();
+			$sanitized['coder_logout_duration'] = isset( $coder_input['coder_logout_duration'] ) && is_scalar( $coder_input['coder_logout_duration'] )
+				? max( 1, absint( $coder_input['coder_logout_duration'] ) )
+				: $coder_defaults['coder_logout_duration'];
+			$sanitized['coder_enable_admin'] = ! empty( $coder_input['coder_enable_admin'] );
+			$sanitized['coder_already_login_message'] = isset( $coder_input['coder_already_login_message'] ) && is_scalar( $coder_input['coder_already_login_message'] )
+				? wp_kses_post( (string) $coder_input['coder_already_login_message'] )
+				: $coder_defaults['coder_already_login_message'];
+			$sanitized['coder_force_logout_message'] = isset( $coder_input['coder_force_logout_message'] ) && is_scalar( $coder_input['coder_force_logout_message'] )
+				? wp_kses_post( (string) $coder_input['coder_force_logout_message'] )
+				: $coder_defaults['coder_force_logout_message'];
+
+			return $sanitized;
 		}
 
 		/**
@@ -242,7 +272,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		 * @return void
 		 */
 		public function coder_force_logout_message() {
-			$coder_value = isset( $this->coder_limit_login_options['coder_force_logout_message'] ) ? esc_attr( $this->coder_limit_login_options['coder_force_logout_message'] ) : '';
+			$coder_value = isset( $this->coder_limit_login_options['coder_force_logout_message'] ) ? esc_textarea( $this->coder_limit_login_options['coder_force_logout_message'] ) : '';
 			echo "<textarea name='coder-limit-login-options[coder_force_logout_message]' id='coder-limit-login-options[coder_force_logout_message]' cols='50' rows='8'>{$coder_value}</textarea>";
 		}
 
@@ -256,7 +286,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		 * @return void
 		 */
 		public function coder_already_login_message() {
-			$coder_value = isset( $this->coder_limit_login_options['coder_already_login_message'] ) ? esc_attr( $this->coder_limit_login_options['coder_already_login_message'] ) : '';
+			$coder_value = isset( $this->coder_limit_login_options['coder_already_login_message'] ) ? esc_textarea( $this->coder_limit_login_options['coder_already_login_message'] ) : '';
 			echo "<textarea name='coder-limit-login-options[coder_already_login_message]' id='coder-limit-login-options[coder_already_login_message]' cols='50' rows='8'>{$coder_value}</textarea>";
 		}
 	} /*END class Coder_Limit_Login_Admin_Menu_Setting*/

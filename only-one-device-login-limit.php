@@ -3,17 +3,24 @@
 Plugin Name: Only one device login limit
 Plugin URI: https://www.addonspress.com/
 Description: Limit login to one device at a time for a user
-Version: 1.2.5
+Version: 1.2.6
 Author: addonspress
 Author URI: https://www.addonspress.com/
-License: GPL
-Copyright: Acme Information Technology
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Requires at least: 5.0
+Requires PHP: 7.2
+Text Domain: coder_limit_login
+Domain Path: /languages
 */
 
 /*Make sure we don't expose any info if called directly*/
-if ( ! function_exists( 'add_action' ) ) {
-	echo 'Hi there!  I\'m just a plugin, not much I can do when called directly.';
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+if ( ! defined( 'CODER_LIMIT_LOGIN_VERSION' ) ) {
+	define( 'CODER_LIMIT_LOGIN_VERSION', '1.2.6' );
 }
 
 if ( ! class_exists( 'Coder_Limit_Login' ) ) {
@@ -33,7 +40,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @access protected
 		 * @since 1.0
 		 */
-		private $coder_limit_login_version = '1.2.5';
+		private $coder_limit_login_version = '1.2.6';
 
 		/**
 		 * Variable to hold this plugin minimum wp version
@@ -127,6 +134,18 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		protected $coder_enable_admin = false;
 
 		/**
+		 * Whether the wp_logout meta stamp is suppressed for the current force-logout.
+		 *
+		 * Set only around the already-login rejection so rejecting a second
+		 * device does not stamp the account-wide logout flag (other wp_logout
+		 * handlers still run normally).
+		 *
+		 * @var boolean
+		 * @since 1.2.6
+		 */
+		protected $coder_suppress_logout_meta = false;
+
+		/**
 		 * Access this plugin’s working coder_instance
 		 *
 		 * @access public
@@ -154,28 +173,32 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 			$this->coder_limit_login_url     = apply_filters( 'coder_limit_login_url', $this->coder_limit_login_url );
 			$this->coder_limit_login_path    = apply_filters( 'coder_limit_login_path', $this->coder_limit_login_path );
 			$this->coder_limit_login_options = apply_filters( 'coder_limit_login_options', get_option( 'coder-limit-login-options' ) );
+			if ( ! is_array( $this->coder_limit_login_options ) ) {
+				$this->coder_limit_login_options = array();
+			}
 			if ( isset( $this->coder_limit_login_options['coder_logout_duration'] ) ) {
-				$this->coder_logout_duration = apply_filters( 'coder_logout_duration', $this->coder_limit_login_options['coder_logout_duration'] );
+				// Clamp after filtering so legacy stored values and filter
+				// return values (0, garbage) can never mean instant logout.
+				$this->coder_logout_duration = max( 1, absint( apply_filters( 'coder_logout_duration', $this->coder_limit_login_options['coder_logout_duration'] ) ) );
 			}
 			if ( isset( $this->coder_limit_login_options['coder_already_login_message'] ) ) {
-				$this->coder_already_login_message = apply_filters( 'coder_logout_duration', $this->coder_limit_login_options['coder_already_login_message'] );
+				$this->coder_already_login_message = apply_filters( 'coder_already_login_message', $this->coder_limit_login_options['coder_already_login_message'] );
 			}
 			if ( isset( $this->coder_limit_login_options['coder_force_logout_message'] ) ) {
-				$this->coder_force_logout_message = apply_filters( 'coder_logout_duration', $this->coder_limit_login_options['coder_force_logout_message'] );
+				$this->coder_force_logout_message = apply_filters( 'coder_force_logout_message', $this->coder_limit_login_options['coder_force_logout_message'] );
 			}
 
 			$this->coder_logout_duration_seconds = (int) $this->coder_logout_duration * 60;
 			if ( isset( $this->coder_limit_login_options['coder_enable_admin'] ) ) {
-				$this->coder_enable_admin = apply_filters( 'coder_enable_admin', $this->coder_limit_login_options['coder_enable_admin'] );
+				$this->coder_enable_admin = ! empty( apply_filters( 'coder_enable_admin', $this->coder_limit_login_options['coder_enable_admin'] ) );
 			}
-			/*load translation*/
-			add_action( 'init', array( $this, 'coder_load_textdomain' ), 12 );
+			// Translations are loaded automatically by WordPress from the
+			// Text Domain header + /languages directory (since WP 4.6).
 
 			/*Hook before any function of class start */
 			do_action( 'coder_limit_login_before' );
 
-			/*Enqueue necessary styles and scripts.*/
-			add_action( 'wp_enqueue_scripts', array( $this, 'coder_limit_login_enqueue_scripts' ), 12 );
+			/*Enqueue necessary styles and scripts (admin profile screens only).*/
 			add_action( 'admin_enqueue_scripts', array( $this, 'coder_limit_login_enqueue_scripts' ), 12 );
 
 			/*check if user is already login*/
@@ -223,7 +246,9 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @access public
 		 * @since 1.0
 		 */
-		public function __construct() { }
+		public function __construct() {
+			$this->coder_limit_login_version = defined( 'CODER_LIMIT_LOGIN_VERSION' ) ? CODER_LIMIT_LOGIN_VERSION : '1.2.6';
+		}
 
 		/**
 		 * Load_textdomain
@@ -234,9 +259,9 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @return void
 		 */
 		public function coder_load_textdomain() {
-			/*Added filter for text domain path*/
-			$coder_limit_login_textdomain_path = apply_filters( 'coder_limit_login_textdomain_path', $this->coder_limit_login_path );
-			load_textdomain( 'coder_limit_login', $coder_limit_login_textdomain_path . '/languages/' . get_locale() . '.mo' );
+			// Deprecated no-op since 1.2.6: translations are loaded
+			// automatically by WordPress from the Text Domain header and
+			// the /languages directory. Kept for backward compatibility.
 		}
 
 
@@ -248,24 +273,23 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 *
 		 * @return void
 		 */
-		public function coder_limit_login_enqueue_scripts() {
+		public function coder_limit_login_enqueue_scripts( $hook_suffix = '' ) {
+			// The script is only used on the user profile screens (destroy
+			// sessions button). Never enqueue on the frontend.
+			if ( ! in_array( $hook_suffix, array( 'profile.php', 'user-edit.php' ), true ) ) {
+				return;
+			}
 
 			wp_register_style( 'coder-limit-login-style', $this->coder_limit_login_url . '/assets/css/coder-limit-login.css', false, $this->coder_limit_login_version );
 			wp_enqueue_style( 'coder-limit-login-style' );
-
-			/*
-			localizing the script start*/
-			/*Register the script*/
 			wp_register_script( 'coder-limit-login', $this->coder_limit_login_url . '/assets/js/coder-limit-login.js', array( 'jquery' ), $this->coder_limit_login_version, true );
-			/*Localize the script with new data*/
 			$coder_customizer_localization_array = array(
 				'coder_limit_login_url' => $this->coder_limit_login_url,
+				'ajax_url'              => admin_url( 'admin-ajax.php' ),
+				'nonce'                 => wp_create_nonce( 'coder_destroy_sessions' ),
 			);
 			wp_localize_script( 'coder-limit-login', 'coder_limit_login', $coder_customizer_localization_array );
-			/*enqueue script with localized data.*/
-
 			wp_enqueue_script( 'coder-limit-login' );
-			/*localizing the script end*/
 		}
 
 		/**
@@ -276,11 +300,17 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 *
 		 * @return void
 		 */
-		public function coder_force_logout( $coder_logout_message ) {
+		public function coder_force_logout( $coder_logout_message, $coder_suppress_logout_meta = false ) {
 			nocache_headers();
 			wp_clear_auth_cookie();
-			do_action( 'wp_logout' );
-			wp_die( $coder_logout_message, '', array( 'back_link' => true ) );
+			$coder_previous_suppress                    = $this->coder_suppress_logout_meta;
+			$this->coder_suppress_logout_meta           = $coder_suppress_logout_meta;
+			try {
+				do_action( 'wp_logout' );
+			} finally {
+				$this->coder_suppress_logout_meta = $coder_previous_suppress;
+			}
+			wp_die( wp_kses_post( (string) $coder_logout_message ), '', array( 'back_link' => true ) );
 		}
 
 		/**
@@ -308,13 +338,21 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @return void
 		 */
 		public function coder_destroy_sessions( $coder_user_id ) {
-			if ( class_exists( 'WP_Session_Tokens' ) ) {
-				$coder_sessions = WP_Session_Tokens::get_instance( $coder_user_id );
-				if ( $coder_user_id === get_current_user_id() ) {
-					$coder_sessions->destroy_others( wp_get_session_token() );
-				} else {
-					$coder_sessions->destroy_all();
+			$coder_user_id = (int) $coder_user_id;
+			if ( $coder_user_id <= 0 || ! class_exists( 'WP_Session_Tokens' ) ) {
+				return;
+			}
+			$coder_sessions = WP_Session_Tokens::get_instance( $coder_user_id );
+			if ( $coder_user_id === get_current_user_id() ) {
+				$coder_current_token = wp_get_session_token();
+				// Never call destroy_others('') (tokenless contexts such as
+				// app-password auth): core falls back to destroying ALL
+				// sessions when the keep-token verifier is not found.
+				if ( ! empty( $coder_current_token ) ) {
+					$coder_sessions->destroy_others( $coder_current_token );
 				}
+			} else {
+				$coder_sessions->destroy_all();
 			}
 		}
 		/**
@@ -326,10 +364,15 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @return null
 		 */
 		function coder_destroy_sessions_ajax_callback() {
-			$coder_user_id = $_POST['user_id'];
+			check_ajax_referer( 'coder_destroy_sessions', 'security' );
+
+			$coder_user_id = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0;
+			if ( ! $coder_user_id || ! current_user_can( 'edit_user', $coder_user_id ) ) {
+				wp_send_json_error( __( 'Unauthorized', 'coder_limit_login' ), 403 );
+			}
+
 			$this->coder_destroy_sessions( $coder_user_id );
-			_e( 'User Is InActive', 'coder_limit_login' );
-			exit;
+			wp_send_json_success( __( 'User Is InActive', 'coder_limit_login' ) );
 		}
 		/**
 		 * Store Last active time
@@ -339,11 +382,21 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 *
 		 * @return void
 		 */
+		/**
+		 * Whether the given user has the administrator role.
+		 *
+		 * @param object $coder_user_data WP_User object.
+		 * @return boolean
+		 */
+		private function coder_is_administrator( $coder_user_data ): bool {
+			return isset( $coder_user_data->roles ) && is_array( $coder_user_data->roles ) && in_array( 'administrator', $coder_user_data->roles, true );
+		}
+
 		public function coder_set_current_user_active_time() {
 
 			$coder_login_user_data = wp_get_current_user();
 			$coder_login_user_id   = $coder_login_user_data->ID;
-			if ( 'on' != $this->coder_enable_admin && in_array( 'administrator', $coder_login_user_data->roles ) ) {
+			if ( ! $this->coder_enable_admin && $this->coder_is_administrator( $coder_login_user_data ) ) {
 				$this->coder_allow_login( $coder_login_user_id );
 				return;
 			}
@@ -352,7 +405,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 				$this->coder_destroy_sessions( get_current_user_id() );
 
 				$coder_current_time     = current_time( 'timestamp' );
-				$coder_last_active_time = get_user_meta( $coder_login_user_id, 'coder_last_active_time', 'true' );
+				$coder_last_active_time = (int) get_user_meta( $coder_login_user_id, 'coder_last_active_time', true );
 
 				update_user_meta( $coder_login_user_id, 'coder_last_active_time', $coder_current_time );
 				$coder_is_logout = get_user_meta( $coder_login_user_id, 'coder_is_logout', 'true' );
@@ -361,7 +414,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 
 				if ( 'yes' == $coder_is_logout ) {
 					$this->coder_force_logout( $this->coder_force_logout_message );
-				} elseif ( ( $coder_current_time - $coder_last_active_time ) > $this->coder_logout_duration_seconds ) {
+				} elseif ( $coder_last_active_time > 0 && ( $coder_current_time - $coder_last_active_time ) > $this->coder_logout_duration_seconds ) {
 					$this->coder_force_logout( $this->coder_force_logout_message );
 				} else {
 					// nothing to do
@@ -379,15 +432,18 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 */
 		function coder_check_if_already_user_active( $coder_user_login_name ) {
 			$coder_login_user_data = get_user_by( 'login', $coder_user_login_name );
+			if ( ! $coder_login_user_data ) {
+				return $coder_user_login_name;
+			}
 
 			$coder_login_user_id = $coder_login_user_data->ID;
 
 			$coder_first_time_login = get_user_meta( $coder_login_user_id, 'coder_first_time_login', 'true' );
-			$coder_last_active_time = get_user_meta( $coder_login_user_id, 'coder_last_active_time', 'true' );
+			$coder_last_active_time = (int) get_user_meta( $coder_login_user_id, 'coder_last_active_time', true );
 			$coder_is_logout        = get_user_meta( $coder_login_user_id, 'coder_is_logout', 'true' );
 			$coder_current_time     = current_time( 'timestamp' );
 
-			if ( 'on' != $this->coder_enable_admin && in_array( 'administrator', $coder_login_user_data->roles ) ) {
+			if ( ! $this->coder_enable_admin && $this->coder_is_administrator( $coder_login_user_data ) ) {
 				$this->coder_allow_login( $coder_login_user_id );
 				return $coder_user_login_name;
 			} elseif ( 'no' != $coder_first_time_login ) {
@@ -405,10 +461,10 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 
 					$coder_get_sessions = $coder_sessions->get_all();
 				if ( count( $coder_get_sessions ) > 1 ) {
-					$this->coder_force_logout( $this->coder_already_login_message );
+					$this->coder_force_logout( $this->coder_already_login_message, true );
 				}
 			} else {
-				$this->coder_force_logout( $this->coder_already_login_message );
+				$this->coder_force_logout( $this->coder_already_login_message, true );
 			}
 		}
 
@@ -420,9 +476,19 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 *
 		 * @return void
 		 */
-		function coder_set_logout() {
-			$current_user = wp_get_current_user();
-			$user_id      = $current_user->ID;
+		function coder_set_logout( $coder_user_id = 0 ) {
+			if ( $this->coder_suppress_logout_meta ) {
+				return;
+			}
+			// Core wp_logout() sets the current user to 0 before firing the
+			// action and passes the ID as an argument (since WP 5.5).
+			$user_id = (int) $coder_user_id;
+			if ( ! $user_id ) {
+				$user_id = get_current_user_id();
+			}
+			if ( ! $user_id ) {
+				return;
+			}
 			update_user_meta( $user_id, 'coder_is_logout', 'yes' );
 		}
 
@@ -457,6 +523,13 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 						} else {
 							_e( 'User Is InActive', 'coder_limit_login' );
 						}
+						if ( current_user_can( 'edit_user', $coder_login_user_data->ID ) ) {
+							?>
+							<br>
+							<input type="hidden" id="user_id" value="<?php echo esc_attr( $coder_login_user_data->ID ); ?>">
+							<button type="button" id="destroy-sessions" class="button"><?php esc_html_e( 'Destroy Sessions', 'coder_limit_login' ); ?></button>
+							<?php
+						}
 						?>
 					</td>
 				</tr>
@@ -476,9 +549,15 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 			if ( ! current_user_can( 'edit_user', $user_id ) || ! isset( $_POST['coder_is_logout'] ) ) {
 				return $user_id;
 			}
-			update_user_meta( $user_id, 'coder_is_logout', $_POST['coder_is_logout'] );
+			$coder_logout_value = isset( $_POST['coder_is_logout'] ) && is_scalar( $_POST['coder_is_logout'] )
+				&& 'yes' === sanitize_text_field( wp_unslash( (string) $_POST['coder_is_logout'] ) )
+				? 'yes' : 'no';
+			update_user_meta( $user_id, 'coder_is_logout', $coder_logout_value );
 
-			$this->coder_destroy_sessions( $user_id );
+			if ( 'yes' === $coder_logout_value ) {
+				$this->coder_destroy_sessions( $user_id );
+			}
+			return $user_id;
 		}
 
 		/**
@@ -503,20 +582,26 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @return array
 		 */
 		function coder_modify_user_column_content( $val, $column_name, $user_id ) {
-			$user = get_userdata( $user_id );
-			switch ( $column_name ) {
-				case 'coder_is_logout':
-					if ( $user->coder_is_logout == 'no' ) {
-						$coder_message = sprintf( __( 'Currently Login. %1$s Last Active Time : %2$s', 'coder_limit_login' ), '<br />', date( 'Y-m-d, H:i:s', $user->coder_last_active_time ) );
-					} elseif ( empty( $user->coder_last_active_time ) ) {
-						$coder_message = sprintf( __( 'User Currently Inactive. %s Last Active Time : Unavailable', 'coder_limit_login' ), '<br />' );
-					} else {
-						$coder_message = sprintf( __( 'User Currently Inactive. %1$s Last Active Time : %2$s', 'coder_limit_login' ), '<br />', date( 'Y-m-d, H:i:s', $user->coder_last_active_time ) );
-					}
-					return $coder_message;
-					break;
+			if ( 'coder_is_logout' !== $column_name ) {
+				return $val;
 			}
-			return $val;
+			$user = get_userdata( $user_id );
+			if ( ! $user ) {
+				return $val;
+			}
+			$coder_is_logout       = isset( $user->coder_is_logout ) ? (string) $user->coder_is_logout : '';
+			$coder_last_active_raw = isset( $user->coder_last_active_time ) ? $user->coder_last_active_time : 0;
+			$coder_last_active     = is_scalar( $coder_last_active_raw ) ? (int) $coder_last_active_raw : 0;
+			$coder_when            = $coder_last_active > 0
+				? esc_html( date( 'Y-m-d, H:i:s', $coder_last_active ) )
+				: esc_html__( 'Unavailable', 'coder_limit_login' );
+
+			if ( 'no' === $coder_is_logout ) {
+				$coder_message = sprintf( __( 'Currently Login. %1$s Last Active Time : %2$s', 'coder_limit_login' ), '<br />', $coder_when );
+			} else {
+				$coder_message = sprintf( __( 'User Currently Inactive. %1$s Last Active Time : %2$s', 'coder_limit_login' ), '<br />', $coder_when );
+			}
+			return wp_kses_post( $coder_message );
 		}
 
 		/**
@@ -544,11 +629,13 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 			if ( ! is_admin() ) {
 				return;
 			}
-			if ( 'coder_is_logout' == $userquery->query_vars['orderby'] ) {// check if coder_is_logout is the column being sorted
+			$coder_orderby = isset( $userquery->query_vars['orderby'] ) ? $userquery->query_vars['orderby'] : '';
+			if ( is_string( $coder_orderby ) && 'coder_is_logout' === $coder_orderby ) {// check if coder_is_logout is the column being sorted
 				global $wpdb;
 				$userquery->query_from   .= " LEFT OUTER JOIN $wpdb->usermeta AS alias ON ($wpdb->users.ID = alias.user_id) ";// note use of alias
 				$userquery->query_where  .= " AND alias.meta_key = 'coder_is_logout' ";// which meta are we sorting with?
-				$userquery->query_orderby = ' ORDER BY alias.meta_value ' . ( $userquery->query_vars['order'] == 'ASC' ? 'asc ' : 'desc ' );// set sort order
+				$coder_order = isset( $userquery->query_vars['order'] ) && is_string( $userquery->query_vars['order'] ) ? strtoupper( $userquery->query_vars['order'] ) : 'DESC';
+				$userquery->query_orderby = ' ORDER BY alias.meta_value ' . ( 'ASC' === $coder_order ? 'asc ' : 'desc ' );// set sort order
 			}
 		}
 
@@ -560,17 +647,28 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 *
 		 * @return void
 		 */
-		public static function plugin_activation() {
-			$coder_default_options = array(
+		/**
+		 * Default plugin options.
+		 *
+		 * @since 1.2.6
+		 * @return array
+		 */
+		public static function coder_default_options(): array {
+			return array(
 				'coder_logout_duration'       => 30,
 				'coder_enable_admin'          => false,
+				// translators: %1$s and %2$s are opening/closing HTML tags (e.g. <h1> and </h1>).
 				'coder_already_login_message' => sprintf( __( '%1$sThe User with this username already login!%2$s', 'coder_limit_login' ), '<h1>', '</h1>' ),
+				// translators: %1$s and %2$s are opening/closing HTML tags (e.g. <h1> and </h1>).
 				'coder_force_logout_message'  => sprintf( __( '%1$sThe User with this username already logout ! Please Login to Continue.%2$s', 'coder_limit_login' ), '<h1>', '</h1>' ),
 			);
-			if ( get_option( 'coder-limit-login-options' ) ) {
-				update_option( 'coder-limit-login-options', $coder_default_options );
-			} else {
-				add_option( 'coder-limit-login-options', $coder_default_options );
+		}
+
+		public static function plugin_activation() {
+			// Only add defaults when no settings exist yet; never overwrite
+			// an admin's existing configuration on reactivation.
+			if ( false === get_option( 'coder-limit-login-options' ) ) {
+				add_option( 'coder-limit-login-options', self::coder_default_options() );
 			}
 		}
 
