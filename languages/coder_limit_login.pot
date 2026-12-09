@@ -1,0 +1,119 @@
+# Copyright (C) 2026 addonspress
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Only one device login limit 1.2.6\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/only-one-device-login-limit\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09T08:08:25+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: coder_limit_login\n"
+
+#. Plugin Name of the plugin
+#: only-one-device-login-limit.php
+msgid "Only one device login limit"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: only-one-device-login-limit.php
+msgid "https://www.addonspress.com/"
+msgstr ""
+
+#. Description of the plugin
+#: only-one-device-login-limit.php
+msgid "Limit login to one device at a time for a user"
+msgstr ""
+
+#. Author of the plugin
+#: only-one-device-login-limit.php
+msgid "addonspress"
+msgstr ""
+
+#: inc/coder-admin-menu.php:94
+#: inc/coder-admin-menu.php:95
+msgid "Coder limit login"
+msgstr ""
+
+#: inc/coder-admin-menu.php:113
+msgid "Coder limit login Settings"
+msgstr ""
+
+#: inc/coder-admin-menu.php:149
+msgid "Coder limit login general setting"
+msgstr ""
+
+#: inc/coder-admin-menu.php:157
+msgid "Auto Logout Duration"
+msgstr ""
+
+#: inc/coder-admin-menu.php:166
+msgid "Enable for Admin"
+msgstr ""
+
+#: inc/coder-admin-menu.php:174
+msgid "Already logout message"
+msgstr ""
+
+#: inc/coder-admin-menu.php:182
+msgid "Already login message"
+msgstr ""
+
+#: only-one-device-login-limit.php:371
+msgid "Unauthorized"
+msgstr ""
+
+#: only-one-device-login-limit.php:375
+#: only-one-device-login-limit.php:524
+msgid "User Is InActive"
+msgstr ""
+
+#: only-one-device-login-limit.php:505
+#: only-one-device-login-limit.php:509
+msgid "Is User Active"
+msgstr ""
+
+#: only-one-device-login-limit.php:515
+msgid "Currently User Is Active"
+msgstr ""
+
+#: only-one-device-login-limit.php:520
+msgid "Force User to Logout"
+msgstr ""
+
+#: only-one-device-login-limit.php:530
+msgid "Destroy Sessions"
+msgstr ""
+
+#: only-one-device-login-limit.php:572
+msgid "User Status"
+msgstr ""
+
+#: only-one-device-login-limit.php:597
+msgid "Unavailable"
+msgstr ""
+
+#: only-one-device-login-limit.php:600
+#, php-format
+msgid "Currently Login. %1$s Last Active Time : %2$s"
+msgstr ""
+
+#: only-one-device-login-limit.php:602
+#, php-format
+msgid "User Currently Inactive. %1$s Last Active Time : %2$s"
+msgstr ""
+
+#: only-one-device-login-limit.php:660
+#, php-format
+msgid "%1$sThe User with this username already login!%2$s"
+msgstr ""
+
+#: only-one-device-login-limit.php:661
+#, php-format
+msgid "%1$sThe User with this username already logout ! Please Login to Continue.%2$s"
+msgstr ""
