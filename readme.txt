@@ -5,7 +5,7 @@ Tags: limit login, one device, auto logout, idle time
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,10 @@ Need any help, please use [support forum](https://wordpress.org/support/plugin/o
 2. User status
 
 == Changelog ==
+
+= 1.2.7 – 2026-12-09 =
+
+* Fixed: The profile "Destroy Sessions" button did nothing when clicked because its element ID collided with WordPress core's own "Log Out Everywhere" button on the same screen. The plugin button and hidden user field now use unique `coder-` prefixed IDs.
 
 = 1.2.6 – 2026-12-09 =
 

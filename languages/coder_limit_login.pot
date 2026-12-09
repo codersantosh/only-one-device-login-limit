@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Only one device login limit 1.2.6\n"
+"Project-Id-Version: Only one device login limit 1.2.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/only-one-device-login-limit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T08:08:25+00:00\n"
+"POT-Creation-Date: 2026-12-09T08:48:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: coder_limit_login\n"
@@ -108,12 +108,14 @@ msgstr ""
 msgid "User Currently Inactive. %1$s Last Active Time : %2$s"
 msgstr ""
 
-#: only-one-device-login-limit.php:660
+#. translators: %1$s and %2$s are opening/closing HTML tags (e.g. <h1> and </h1>).
+#: only-one-device-login-limit.php:661
 #, php-format
 msgid "%1$sThe User with this username already login!%2$s"
 msgstr ""
 
-#: only-one-device-login-limit.php:661
+#. translators: %1$s and %2$s are opening/closing HTML tags (e.g. <h1> and </h1>).
+#: only-one-device-login-limit.php:663
 #, php-format
 msgid "%1$sThe User with this username already logout ! Please Login to Continue.%2$s"
 msgstr ""
