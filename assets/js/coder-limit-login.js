@@ -1,13 +1,13 @@
 /** @since 1.0*/
 jQuery(document).ready(function ($) {
-	$('#destroy-sessions').on('click', function (e) {
+	$('#coder-destroy-sessions').on('click', function (e) {
 		e.preventDefault();
 		$.ajax({
 			type: 'POST',
 			url: window.coder_limit_login && coder_limit_login.ajax_url ? coder_limit_login.ajax_url : ajaxurl,
 			data: {
 				action: 'coder_destroy_sessions_ajax',
-				user_id: $('#user_id').val(),
+				user_id: $('#coder-user-id').val(),
 				security: window.coder_limit_login ? coder_limit_login.nonce : '',
 			},
 			beforeSend: function () {},

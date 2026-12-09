@@ -3,7 +3,7 @@
 Plugin Name: Only one device login limit
 Plugin URI: https://www.addonspress.com/
 Description: Limit login to one device at a time for a user
-Version: 1.2.6
+Version: 1.2.7
 Author: addonspress
 Author URI: https://www.addonspress.com/
 License: GPLv2 or later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CODER_LIMIT_LOGIN_VERSION' ) ) {
-	define( 'CODER_LIMIT_LOGIN_VERSION', '1.2.6' );
+	define( 'CODER_LIMIT_LOGIN_VERSION', '1.2.7' );
 }
 
 if ( ! class_exists( 'Coder_Limit_Login' ) ) {
@@ -40,7 +40,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @access protected
 		 * @since 1.0
 		 */
-		private $coder_limit_login_version = '1.2.6';
+		private $coder_limit_login_version = '1.2.7';
 
 		/**
 		 * Variable to hold this plugin minimum wp version
@@ -247,7 +247,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @since 1.0
 		 */
 		public function __construct() {
-			$this->coder_limit_login_version = defined( 'CODER_LIMIT_LOGIN_VERSION' ) ? CODER_LIMIT_LOGIN_VERSION : '1.2.6';
+			$this->coder_limit_login_version = defined( 'CODER_LIMIT_LOGIN_VERSION' ) ? CODER_LIMIT_LOGIN_VERSION : '1.2.7';
 		}
 
 		/**
@@ -526,8 +526,8 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 						if ( current_user_can( 'edit_user', $coder_login_user_data->ID ) ) {
 							?>
 							<br>
-							<input type="hidden" id="user_id" value="<?php echo esc_attr( $coder_login_user_data->ID ); ?>">
-							<button type="button" id="destroy-sessions" class="button"><?php esc_html_e( 'Destroy Sessions', 'coder_limit_login' ); ?></button>
+							<input type="hidden" id="coder-user-id" value="<?php echo esc_attr( $coder_login_user_data->ID ); ?>">
+							<button type="button" id="coder-destroy-sessions" class="button"><?php esc_html_e( 'Destroy Sessions', 'coder_limit_login' ); ?></button>
 							<?php
 						}
 						?>

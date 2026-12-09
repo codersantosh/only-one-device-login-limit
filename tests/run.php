@@ -294,7 +294,7 @@ run_case(
 		$section = substr( $readme, strpos( $readme, '== Changelog ==' ) );
 		$latest  = preg_match( '/^= ([0-9]+\.[0-9]+\.[0-9]+)[^\n]*=$/m', $section, $m ) ? $m[1] : '';
 
-		check( $header === '1.2.6', "header Version 1.2.6 (got $header)" );
+		check( $header === '1.2.7', "header Version 1.2.7 (got $header)" );
 		check( $const === $header, 'constant matches header' );
 		check( $prop === $header, 'property default matches header' );
 		check( $stable === $header, 'readme Stable tag matches header' );
@@ -303,10 +303,10 @@ run_case(
 		check( preg_match( '/^Requires at least: 5\.0$/m', $main ) === 1, 'header Requires at least 5.0' );
 		check( preg_match( '/^Requires PHP: 7\.2$/m', $main ) === 1, 'header Requires PHP 7.2' );
 		check( preg_match( '/^Tested up to: 7\.2$/m', $readme ) === 1, 'readme Tested up to 7.2' );
-		check( defined( 'CODER_LIMIT_LOGIN_VERSION' ) && CODER_LIMIT_LOGIN_VERSION === '1.2.6', 'constant defined at load' );
+		check( defined( 'CODER_LIMIT_LOGIN_VERSION' ) && CODER_LIMIT_LOGIN_VERSION === '1.2.7', 'constant defined at load' );
 		$ref      = new ReflectionClass( 'Coder_Limit_Login' );
 		$defaults = $ref->getDefaultProperties();
-		check( ( $defaults['coder_limit_login_version'] ?? '' ) === '1.2.6', 'property default value is current version' );
+		check( ( $defaults['coder_limit_login_version'] ?? '' ) === '1.2.7', 'property default value is current version' );
 	}
 );
 
@@ -653,6 +653,20 @@ run_case(
 		check( ( $GLOBALS['usermeta_store'][7]['coder_is_logout'] ?? '' ) === 'no', 'profile save: array payload normalized to no' );
 		unset( $_POST['coder_is_logout'] );
 		unset( $GLOBALS['usermeta_store'][7] );
+	}
+);
+
+// --- Profile UI element IDs must not collide with core profile ids ---
+run_case(
+	'profile-ui-ids',
+	function () use ( $root ) {
+		$main = file_get_contents( $root . '/only-one-device-login-limit.php' );
+		$js   = file_get_contents( $root . '/assets/js/coder-limit-login.js' );
+		check( strpos( $main, 'id="coder-destroy-sessions"' ) !== false, 'profile: button uses unique coder-destroy-sessions id' );
+		check( strpos( $main, 'id="destroy-sessions"' ) === false, 'profile: no legacy destroy-sessions id (collides with core Log Out Everywhere button)' );
+		check( strpos( $main, 'id="coder-user-id"' ) !== false, 'profile: hidden input uses unique coder-user-id id' );
+		check( strpos( $js, "$('#coder-destroy-sessions')" ) !== false, 'js: binds coder-destroy-sessions' );
+		check( strpos( $js, "$('#coder-user-id')" ) !== false, 'js: reads coder-user-id' );
 	}
 );
 
