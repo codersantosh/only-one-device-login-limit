@@ -3,14 +3,14 @@
 Plugin Name: Only one device login limit
 Plugin URI: https://www.addonspress.com/
 Description: Limit login to one device at a time for a user
-Version: 1.2.7
+Version: 1.2.8
 Author: addonspress
 Author URI: https://www.addonspress.com/
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 5.0
 Requires PHP: 7.2
-Text Domain: coder_limit_login
+Text Domain: only-one-device-login-limit
 Domain Path: /languages
 */
 
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CODER_LIMIT_LOGIN_VERSION' ) ) {
-	define( 'CODER_LIMIT_LOGIN_VERSION', '1.2.7' );
+	define( 'CODER_LIMIT_LOGIN_VERSION', '1.2.8' );
 }
 
 if ( ! class_exists( 'Coder_Limit_Login' ) ) {
@@ -40,7 +40,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @access protected
 		 * @since 1.0
 		 */
-		private $coder_limit_login_version = '1.2.7';
+		private $coder_limit_login_version = '1.2.8';
 
 		/**
 		 * Variable to hold this plugin minimum wp version
@@ -247,7 +247,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @since 1.0
 		 */
 		public function __construct() {
-			$this->coder_limit_login_version = defined( 'CODER_LIMIT_LOGIN_VERSION' ) ? CODER_LIMIT_LOGIN_VERSION : '1.2.7';
+			$this->coder_limit_login_version = defined( 'CODER_LIMIT_LOGIN_VERSION' ) ? CODER_LIMIT_LOGIN_VERSION : '1.2.8';
 		}
 
 		/**
@@ -288,7 +288,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 				'ajax_url'              => admin_url( 'admin-ajax.php' ),
 				'nonce'                 => wp_create_nonce( 'coder_destroy_sessions' ),
 			);
-			wp_localize_script( 'coder-limit-login', 'coder_limit_login', $coder_customizer_localization_array );
+			wp_localize_script( 'coder-limit-login', 'only-one-device-login-limit', $coder_customizer_localization_array );
 			wp_enqueue_script( 'coder-limit-login' );
 		}
 
@@ -368,11 +368,11 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 
 			$coder_user_id = isset( $_POST['user_id'] ) ? absint( $_POST['user_id'] ) : 0;
 			if ( ! $coder_user_id || ! current_user_can( 'edit_user', $coder_user_id ) ) {
-				wp_send_json_error( __( 'Unauthorized', 'coder_limit_login' ), 403 );
+				wp_send_json_error( __( 'Unauthorized', 'only-one-device-login-limit' ), 403 );
 			}
 
 			$this->coder_destroy_sessions( $coder_user_id );
-			wp_send_json_success( __( 'User Is InActive', 'coder_limit_login' ) );
+			wp_send_json_success( __( 'User Is InActive', 'only-one-device-login-limit' ) );
 		}
 		/**
 		 * Store Last active time
@@ -502,32 +502,32 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 */
 		function coder_add_custom_user_profile_fields( $coder_login_user_data ) {
 			?>
-			<h3><?php _e( 'Is User Active', 'coder_limit_login' ); ?></h3>
+			<h3><?php esc_html_e( 'Is User Active', 'only-one-device-login-limit' ); ?></h3>
 			<table class="form-table">
 				<tr>
 					<th>
-						<label><?php _e( 'Is User Active', 'coder_limit_login' ); ?></label>
+						<label><?php esc_html_e( 'Is User Active', 'only-one-device-login-limit' ); ?></label>
 					</th>
 					<td id="coder-login-logout-status">
 						<?php
 						$coder_is_logout = get_user_meta( $coder_login_user_data->ID, 'coder_is_logout', 'true' );
 						if ( $coder_is_logout != 'yes' ) {
-							_e( 'Currently User Is Active', 'coder_limit_login' );
+							esc_html_e( 'Currently User Is Active', 'only-one-device-login-limit' );
 							?>
 							<br>
 							<label for="coder_is_logout">
 								<input type="checkbox" value="yes" id="coder_is_logout" name="coder_is_logout">
-								<?php _e( 'Force User to Logout', 'coder_limit_login' ); ?>
+								<?php esc_html_e( 'Force User to Logout', 'only-one-device-login-limit' ); ?>
 							</label>
 							<?php
 						} else {
-							_e( 'User Is InActive', 'coder_limit_login' );
+							esc_html_e( 'User Is InActive', 'only-one-device-login-limit' );
 						}
 						if ( current_user_can( 'edit_user', $coder_login_user_data->ID ) ) {
 							?>
 							<br>
 							<input type="hidden" id="coder-user-id" value="<?php echo esc_attr( $coder_login_user_data->ID ); ?>">
-							<button type="button" id="coder-destroy-sessions" class="button"><?php esc_html_e( 'Destroy Sessions', 'coder_limit_login' ); ?></button>
+							<button type="button" id="coder-destroy-sessions" class="button"><?php esc_html_e( 'Destroy Sessions', 'only-one-device-login-limit' ); ?></button>
 							<?php
 						}
 						?>
@@ -569,7 +569,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 		 * @return array
 		 */
 		function coder_modify_user_columns( $column ) {
-			$column['coder_is_logout'] = __( 'User Status', 'coder_limit_login' );// the new column
+			$column['coder_is_logout'] = __( 'User Status', 'only-one-device-login-limit' );// the new column
 			return $column;
 		}
 
@@ -593,13 +593,15 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 			$coder_last_active_raw = isset( $user->coder_last_active_time ) ? $user->coder_last_active_time : 0;
 			$coder_last_active     = is_scalar( $coder_last_active_raw ) ? (int) $coder_last_active_raw : 0;
 			$coder_when            = $coder_last_active > 0
-				? esc_html( date( 'Y-m-d, H:i:s', $coder_last_active ) )
-				: esc_html__( 'Unavailable', 'coder_limit_login' );
+				? esc_html( gmdate( 'Y-m-d, H:i:s', $coder_last_active ) )
+				: esc_html__( 'Unavailable', 'only-one-device-login-limit' );
 
 			if ( 'no' === $coder_is_logout ) {
-				$coder_message = sprintf( __( 'Currently Login. %1$s Last Active Time : %2$s', 'coder_limit_login' ), '<br />', $coder_when );
+				/* translators: %1$s is a line break, %2$s is the formatted last-active time. */
+				$coder_message = sprintf( __( 'Currently Login. %1$s Last Active Time : %2$s', 'only-one-device-login-limit' ), '<br />', $coder_when );
 			} else {
-				$coder_message = sprintf( __( 'User Currently Inactive. %1$s Last Active Time : %2$s', 'coder_limit_login' ), '<br />', $coder_when );
+				/* translators: %1$s is a line break, %2$s is the formatted last-active time. */
+				$coder_message = sprintf( __( 'User Currently Inactive. %1$s Last Active Time : %2$s', 'only-one-device-login-limit' ), '<br />', $coder_when );
 			}
 			return wp_kses_post( $coder_message );
 		}
@@ -658,9 +660,9 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 				'coder_logout_duration'       => 30,
 				'coder_enable_admin'          => false,
 				// translators: %1$s and %2$s are opening/closing HTML tags (e.g. <h1> and </h1>).
-				'coder_already_login_message' => sprintf( __( '%1$sThe User with this username already login!%2$s', 'coder_limit_login' ), '<h1>', '</h1>' ),
+				'coder_already_login_message' => sprintf( __( '%1$sThe User with this username already login!%2$s', 'only-one-device-login-limit' ), '<h1>', '</h1>' ),
 				// translators: %1$s and %2$s are opening/closing HTML tags (e.g. <h1> and </h1>).
-				'coder_force_logout_message'  => sprintf( __( '%1$sThe User with this username already logout ! Please Login to Continue.%2$s', 'coder_limit_login' ), '<h1>', '</h1>' ),
+				'coder_force_logout_message'  => sprintf( __( '%1$sThe User with this username already logout ! Please Login to Continue.%2$s', 'only-one-device-login-limit' ), '<h1>', '</h1>' ),
 			);
 		}
 
