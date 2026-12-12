@@ -288,7 +288,7 @@ if ( ! class_exists( 'Coder_Limit_Login' ) ) {
 				'ajax_url'              => admin_url( 'admin-ajax.php' ),
 				'nonce'                 => wp_create_nonce( 'coder_destroy_sessions' ),
 			);
-			wp_localize_script( 'coder-limit-login', 'only-one-device-login-limit', $coder_customizer_localization_array );
+			wp_localize_script( 'coder-limit-login', 'coder_limit_login', $coder_customizer_localization_array );
 			wp_enqueue_script( 'coder-limit-login' );
 		}
 
