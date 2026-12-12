@@ -5,7 +5,7 @@ Tags: limit login, one device, auto logout, idle time
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 1.2.7
+Stable tag: 1.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,11 @@ Need any help, please use [support forum](https://wordpress.org/support/plugin/o
 2. User status
 
 == Changelog ==
+
+= 1.2.8 – 2026-12-12 =
+
+* Fixed: Aligned the plugin text domain with the plugin slug (`only-one-device-login-limit`) across the header, translation calls, and the POT filename.
+* Fixed: Escaped settings and profile output, added missing translators comments, and hardened the last-active time formatting.
 
 = 1.2.7 – 2026-12-09 =
 
