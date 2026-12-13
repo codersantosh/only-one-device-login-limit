@@ -91,8 +91,8 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		public function coder_admin_submenu() {
 			add_submenu_page(
 				'options-general.php',
-				__( 'Coder limit login', 'coder_limit_login' ),
-				__( 'Coder limit login', 'coder_limit_login' ),
+				__( 'Coder limit login', 'only-one-device-login-limit' ),
+				__( 'Coder limit login', 'only-one-device-login-limit' ),
 				'manage_options',
 				'coder-limit-login-setting',
 				array( $this, 'coder_submenu_page' )
@@ -110,7 +110,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		public function coder_submenu_page() {
 			?>
 			<div class="wrap">
-				<h2><?php _e( 'Coder limit login Settings', 'coder_limit_login' ); ?></h2>
+				<h2><?php esc_html_e( 'Coder limit login Settings', 'only-one-device-login-limit' ); ?></h2>
 				<br />
 				<form method="post" enctype="multipart/form-data" action="options.php">
 					<?php
@@ -146,7 +146,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 
 			add_settings_section(
 				'coder-limit-login-general',
-				__( 'Coder limit login general setting', 'coder_limit_login' ),
+				__( 'Coder limit login general setting', 'only-one-device-login-limit' ),
 				array( $this, 'coder_print_section_info' ),
 				'coder_limit_login_page'
 			);
@@ -154,7 +154,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 
 			add_settings_field(
 				'coder_logout_duration',
-				'<label for="coder_logout_duration">' . __( 'Auto Logout Duration', 'coder_limit_login' ) . '</label>',
+				'<label for="coder_logout_duration">' . __( 'Auto Logout Duration', 'only-one-device-login-limit' ) . '</label>',
 				array( $this, 'coder_logout_duration' ),
 				'coder_limit_login_page',
 				'coder-limit-login-general'
@@ -163,7 +163,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 
 			add_settings_field(
 				'coder_enable_admin',
-				'<label for="coder_enable_admin">' . __( 'Enable for Admin', 'coder_limit_login' ) . '</label>',
+				'<label for="coder_enable_admin">' . __( 'Enable for Admin', 'only-one-device-login-limit' ) . '</label>',
 				array( $this, 'coder_enable_admin' ),
 				'coder_limit_login_page',
 				'coder-limit-login-general'
@@ -171,7 +171,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 
 			add_settings_field(
 				'coder_force_logout_message',
-				'<label for="coder_force_logout_message">' . __( 'Already logout message', 'coder_limit_login' ) . '</label>',
+				'<label for="coder_force_logout_message">' . __( 'Already logout message', 'only-one-device-login-limit' ) . '</label>',
 				array( $this, 'coder_force_logout_message' ),
 				'coder_limit_login_page',
 				'coder-limit-login-general'
@@ -179,7 +179,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 
 			add_settings_field(
 				'coder_already_login_message',
-				'<label for="coder_already_login_message">' . __( 'Already login message', 'coder_limit_login' ) . '</label>',
+				'<label for="coder_already_login_message">' . __( 'Already login message', 'only-one-device-login-limit' ) . '</label>',
 				array( $this, 'coder_already_login_message' ),
 				'coder_limit_login_page',
 				'coder-limit-login-general'
@@ -245,7 +245,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		 */
 		public function coder_logout_duration() {
 			$coder_value = isset( $this->coder_limit_login_options['coder_logout_duration'] ) ? esc_attr( $this->coder_limit_login_options['coder_logout_duration'] ) : '';
-			echo '<input type="text" id="coder_logout_duration" name="coder-limit-login-options[coder_logout_duration]" value="' . $coder_value . '" /> minutes';
+			echo '<input type="text" id="coder_logout_duration" name="coder-limit-login-options[coder_logout_duration]" value="' . esc_attr( $coder_value ) . '" /> minutes';
 		}
 
 		/**
@@ -273,7 +273,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		 */
 		public function coder_force_logout_message() {
 			$coder_value = isset( $this->coder_limit_login_options['coder_force_logout_message'] ) ? esc_textarea( $this->coder_limit_login_options['coder_force_logout_message'] ) : '';
-			echo "<textarea name='coder-limit-login-options[coder_force_logout_message]' id='coder-limit-login-options[coder_force_logout_message]' cols='50' rows='8'>{$coder_value}</textarea>";
+			echo "<textarea name='coder-limit-login-options[coder_force_logout_message]' id='coder-limit-login-options[coder_force_logout_message]' cols='50' rows='8'>" . esc_textarea( $coder_value ) . '</textarea>';
 		}
 
 		/**
@@ -287,7 +287,7 @@ if ( ! class_exists( 'Coder_Limit_Login_Admin_Menu_Setting' ) ) {
 		 */
 		public function coder_already_login_message() {
 			$coder_value = isset( $this->coder_limit_login_options['coder_already_login_message'] ) ? esc_textarea( $this->coder_limit_login_options['coder_already_login_message'] ) : '';
-			echo "<textarea name='coder-limit-login-options[coder_already_login_message]' id='coder-limit-login-options[coder_already_login_message]' cols='50' rows='8'>{$coder_value}</textarea>";
+			echo "<textarea name='coder-limit-login-options[coder_already_login_message]' id='coder-limit-login-options[coder_already_login_message]' cols='50' rows='8'>" . esc_textarea( $coder_value ) . '</textarea>';
 		}
 	} /*END class Coder_Limit_Login_Admin_Menu_Setting*/
 

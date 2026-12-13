@@ -294,7 +294,7 @@ run_case(
 		$section = substr( $readme, strpos( $readme, '== Changelog ==' ) );
 		$latest  = preg_match( '/^= ([0-9]+\.[0-9]+\.[0-9]+)[^\n]*=$/m', $section, $m ) ? $m[1] : '';
 
-		check( $header === '1.2.7', "header Version 1.2.7 (got $header)" );
+		check( $header === '1.2.8', "header Version 1.2.8 (got $header)" );
 		check( $const === $header, 'constant matches header' );
 		check( $prop === $header, 'property default matches header' );
 		check( $stable === $header, 'readme Stable tag matches header' );
@@ -303,10 +303,10 @@ run_case(
 		check( preg_match( '/^Requires at least: 5\.0$/m', $main ) === 1, 'header Requires at least 5.0' );
 		check( preg_match( '/^Requires PHP: 7\.2$/m', $main ) === 1, 'header Requires PHP 7.2' );
 		check( preg_match( '/^Tested up to: 7\.2$/m', $readme ) === 1, 'readme Tested up to 7.2' );
-		check( defined( 'CODER_LIMIT_LOGIN_VERSION' ) && CODER_LIMIT_LOGIN_VERSION === '1.2.7', 'constant defined at load' );
+		check( defined( 'CODER_LIMIT_LOGIN_VERSION' ) && CODER_LIMIT_LOGIN_VERSION === '1.2.8', 'constant defined at load' );
 		$ref      = new ReflectionClass( 'Coder_Limit_Login' );
 		$defaults = $ref->getDefaultProperties();
-		check( ( $defaults['coder_limit_login_version'] ?? '' ) === '1.2.7', 'property default value is current version' );
+		check( ( $defaults['coder_limit_login_version'] ?? '' ) === '1.2.8', 'property default value is current version' );
 	}
 );
 
